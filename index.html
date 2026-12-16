@@ -406,5 +406,49 @@
       setInterval(renderizarAnunciosAleatorios, 25000);
     })();
   </script>
+  <script>
+  window.addEventListener('load', () => {
+    // Busca el elemento de audio y tu botón actual en la página
+    const audioPlayer = document.querySelector('audio');
+    const playButton = Array.from(document.querySelectorAll('button, a, div'))
+      .find(el => el.textContent.includes('Escuchar en vivo'));
+
+    if (!audioPlayer) return;
+
+    // 1. Intentar iniciar la reproducción automáticamente al entrar
+    const intentarAutoplay = () => {
+      // Si tu reproductor usa la función del botón, la simulamos; si no, damos play directo
+      const promesaPlay = audioPlayer.play();
+
+      if (promesaPlay !== undefined) {
+        promesaPlay.then(() => {
+          // Si arrancó con éxito y tienes un botón con texto, lo actualizamos
+          if (playButton && playButton.textContent.includes('Escuchar')) {
+            playButton.innerHTML = '⏸ Pausar';
+          }
+        }).catch(() => {
+          // 2. Si Chrome/Safari bloquea el sonido automático:
+          // Activamos la radio en el primer toque o clic en cualquier lugar de la pantalla
+          const desbloquearConClic = () => {
+            if (audioPlayer.paused) {
+              if (playButton) {
+                playButton.click(); // Ejecuta la lógica original de tu botón
+              } else {
+                audioPlayer.play();
+              }
+            }
+          };
+
+          document.addEventListener('click', desbloquearConClic, { once: true });
+          document.addEventListener('touchstart', desbloquearConClic, { once: true });
+        });
+      }
+    };
+
+    // Pequeña pausa de medio segundo para asegurar que el stream de Zeno esté listo
+    setTimeout(intentarAutoplay, 500);
+  });
+  </script>
+  
 </body>
 </html>
